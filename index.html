@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Precision Pro</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+font-family:Arial,Helvetica,sans-serif;
+background:#000;
+color:#00eaff;
+overflow:hidden;
+}
+
+/* animated neon background */
+body::before{
+content:"";
+position:fixed;
+inset:0;
+background:radial-gradient(circle at 20% 30%,#001a22,transparent 40%),
+radial-gradient(circle at 80% 70%,#000f14,transparent 40%);
+animation:bgmove 10s infinite alternate;
+z-index:-1;
+}
+
+@keyframes bgmove{
+0%{filter:hue-rotate(0deg)}
+100%{filter:hue-rotate(40deg)}
+}
+
+.panel{
+width:380px;
+background:#021417;
+border:2px solid #00eaff;
+border-radius:16px;
+box-shadow:0 0 30px #00eaff;
+padding:25px;
+display:none;
+animation:fade 0.5s;
+}
+
+@keyframes fade{
+from{opacity:0;transform:scale(.9)}
+to{opacity:1;transform:scale(1)}
+}
+
+.logo{
+text-align:center;
+font-size:28px;
+font-weight:bold;
+letter-spacing:3px;
+margin-bottom:20px;
+text-shadow:0 0 12px #00eaff;
+}
+
+.toggle{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-top:12px;
+padding:10px;
+border:1px solid #00eaff;
+border-radius:10px;
+}
+
+.switch{
+position:relative;
+width:46px;
+height:24px;
+display:inline-block;
+}
+
+.switch input{opacity:0;width:0;height:0}
+
+.slider{
+position:absolute;
+inset:0;
+background:#111;
+border-radius:20px;
+transition:.3s;
+}
+
+.slider:before{
+content:"";
+position:absolute;
+height:18px;
+width:18px;
+left:3px;
+bottom:3px;
+background:#00eaff;
+border-radius:50%;
+transition:.3s;
+}
+
+input:checked + .slider{
+background:#00eaff;
+}
+
+input:checked + .slider:before{
+transform:translateX(22px);
+background:#000;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border-radius:10px;
+border:2px solid #00eaff;
+background:transparent;
+color:#00eaff;
+font-size:15px;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+background:#00eaff;
+color:#000;
+box-shadow:0 0 12px #00eaff;
+}
+
+.status{
+margin-top:14px;
+text-align:center;
+font-size:14px;
+opacity:.9;
+}
+
+.footer{
+text-align:center;
+margin-top:10px;
+font-size:13px;
+opacity:.7;
+}
+
+.footer a{
+color:#00eaff;
+text-decoration:none;
+}
+
+/* key screen */
+
+#key-screen{
+position:fixed;
+inset:0;
+background:#000;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+}
+
+.key-box{
+width:300px;
+padding:30px;
+border-radius:14px;
+border:2px solid #00eaff;
+box-shadow:0 0 20px #00eaff;
+text-align:center;
+}
+
+.key-box input{
+width:80%;
+padding:10px;
+background:transparent;
+border:1px solid #00eaff;
+color:#00eaff;
+text-align:center;
+border-radius:6px;
+outline:none;
+margin-bottom:15px;
+}
+
+.loader{
+display:none;
+margin-top:10px;
+}
+
+.loader span{
+display:inline-block;
+width:8px;
+height:8px;
+margin:3px;
+background:#00eaff;
+border-radius:50%;
+animation:bounce 1s infinite alternate;
+}
+
+.loader span:nth-child(2){animation-delay:.2s}
+.loader span:nth-child(3){animation-delay:.4s}
+
+@keyframes bounce{
+from{transform:translateY(0)}
+to{transform:translateY(-6px)}
+}
+
+
+/* animated notification */
+#topNotif{
+position:fixed;
+top:20px;
+left:50%;
+transform:translateX(-50%) translateY(-20px);
+background:#021417;
+border:2px solid #00eaff;
+color:#00eaff;
+padding:12px 22px;
+border-radius:12px;
+box-shadow:0 0 18px #00eaff;
+font-weight:bold;
+opacity:0;
+transition:all .45s ease;
+z-index:9999;
+pointer-events:none;
+}
+#topNotif.show{
+opacity:1;
+transform:translateX(-50%) translateY(0);
+}
+
+</style>
+</head>
+
+<body>
+<div id="topNotif"><div>Notificação</div></div>
+
+
+<div id="key-screen">
+<div class="key-box">
+
+<div class="logo">ACESSO</div>
+
+<input id="keyInput" placeholder="Digite sua Key">
+
+<button onclick="checkKey()">Entrar</button>
+
+<div class="loader" id="loader">
+<span></span><span></span><span></span>
+</div>
+
+<div class="status" id="keyStatus">Aguardando chave...</div>
+
+</div>
+</div>
+
+<div class="panel" id="panel">
+
+<div class="logo">PRECISION PRO</div>
+
+<div class="toggle">
+<span>Precision 90%</span>
+<label class="switch">
+<input type="checkbox" onchange="status('Precision 90% ativado')">
+<span class="slider"></span>
+</label>
+</div>
+
+<div class="toggle">
+<span>Precision Pro</span>
+<label class="switch">
+<input type="checkbox" onchange="status('Precision Pro ativado')">
+<span class="slider"></span>
+</label>
+</div>
+
+<div class="toggle">
+<span>Estabilizar Mira</span>
+<label class="switch">
+<input type="checkbox" onchange="status('Mira estabilizada')">
+<span class="slider"></span>
+</label>
+</div>
+
+<div class="toggle">
+<span>2x Automática</span>
+<label class="switch">
+<input type="checkbox" onchange="status('2x automática ativada')">
+<span class="slider"></span>
+</label>
+</div>
+
+<div class="toggle">
+<span>Otimizar FPS</span>
+<label class="switch">
+<input type="checkbox" onchange="status('FPS otimizado')">
+<span class="slider"></span>
+</label>
+</div>
+
+<button onclick="inject()">Injetar Precision</button>
+<button onclick="dnsAndroid()">DNS Android</button>
+<button onclick="dnsIOS()">DNS iPhone</button>
+<button onclick="hidePanel()">Ocultar Painel</button>
+
+<div class="status" id="status">Sistema pronto.</div>
+
+<div class="footer">
+<a href="https://www.tiktok.com" target="_blank">@mandraffx</a>
+</div>
+
+</div>
+
+<script>
+
+const validKeys=["01","MANDRA2026","PRECISIONVIP"]
+
+function checkKey(){
+
+let key=document.getElementById("keyInput").value
+let status=document.getElementById("keyStatus")
+let loader=document.getElementById("loader")
+
+loader.style.display="block"
+status.innerText="Verificando..."
+
+setTimeout(()=>{
+
+if(validKeys.includes(key)){
+
+status.innerText="Acesso liberado"
+
+document.getElementById("key-screen").style.display="none"
+document.getElementById("panel").style.display="block"
+
+}else{
+
+status.innerText="Key inválida"
+
+}
+
+loader.style.display="none"
+
+},1500)
+
+}
+
+
+function status(msg){
+document.getElementById("status").innerText=msg
+
+const n=document.getElementById("topNotif");
+n.querySelector("div").textContent=msg;
+n.classList.add("show");
+
+setTimeout(()=>{
+n.classList.remove("show");
+},2500);
+}
+
+
+function inject(){
+
+status("Injetando sistema...")
+
+setTimeout(()=>{
+
+try{
+  window.location.href = "intent://#Intent;scheme=freefire;package=com.dts.freefireth;end";
+}catch(e){
+  const n = document.getElementById('topNotif');
+  if(n){
+    n.querySelector('div').textContent = 'injetando pastas...';
+    n.classList.remove('hide');
+    n.classList.add('show');
+    n.style.display='block';
+    if(n._hideTimer) clearTimeout(n._hideTimer);
+    n._hideTimer = setTimeout(()=>{
+      n.classList.remove('show');
+      n.classList.add('hide');
+      setTimeout(()=>{ n.style.display='none'; },480);
+    }, 3000);
+  }
+}
+
+},1500)
+
+}
+
+function dnsAndroid(){
+
+status("Configuração DNS Android aplicada")
+
+}
+
+function dnsIOS(){
+
+status("Configuração DNS iPhone aplicada")
+
+}
+
+function hidePanel(){
+let p=document.getElementById("panel");
+p.style.display="none";
+}
+
+</script>
+
+
+<canvas id="particles"></canvas>
+<style>
+#particles{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-1;
+}
+</style>
+
+
+<script>
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let mouse={x:null,y:null};
+
+window.addEventListener("mousemove",e=>{
+mouse.x=e.x;
+mouse.y=e.y;
+});
+
+class Particle{
+constructor(){
+this.x=Math.random()*canvas.width;
+this.y=Math.random()*canvas.height;
+this.vx=(Math.random()-0.5)*0.7;
+this.vy=(Math.random()-0.5)*0.7;
+this.size=Math.random()*2+1;
+}
+
+move(){
+this.x+=this.vx;
+this.y+=this.vy;
+
+if(this.x<0||this.x>canvas.width)this.vx*=-1;
+if(this.y<0||this.y>canvas.height)this.vy*=-1;
+}
+
+draw(){
+ctx.beginPath();
+ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+ctx.fillStyle="#00eaff";
+ctx.shadowColor="#00eaff";
+ctx.shadowBlur=15;
+ctx.fill();
+}
+}
+
+let particles=[];
+for(let i=0;i<120;i++){
+particles.push(new Particle());
+}
+
+function connect(){
+for(let a=0;a<particles.length;a++){
+for(let b=a;b<particles.length;b++){
+
+let dx=particles[a].x-particles[b].x;
+let dy=particles[a].y-particles[b].y;
+let dist=Math.sqrt(dx*dx+dy*dy);
+
+if(dist<120){
+ctx.beginPath();
+ctx.strokeStyle="rgba(0,234,255,0.25)";
+ctx.lineWidth=1;
+ctx.moveTo(particles[a].x,particles[a].y);
+ctx.lineTo(particles[b].x,particles[b].y);
+ctx.stroke();
+}
+}
+}
+}
+
+function mouseEffect(){
+particles.forEach(p=>{
+let dx=p.x-mouse.x;
+let dy=p.y-mouse.y;
+let dist=Math.sqrt(dx*dx+dy*dy);
+
+if(dist<120){
+p.x+=dx*0.02;
+p.y+=dy*0.02;
+}
+});
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+p.move();
+p.draw();
+});
+
+connect();
+mouseEffect();
+
+requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+
+</body>
+</html>
